@@ -3,7 +3,7 @@ import { launchBrowser, closeBrowser } from './browser';
 import { searchPatents } from '../modules/search';
 import { downloadPdf } from '../modules/pdf';
 import { scrapePatentData } from '../modules/patent';
-import { initializeExcel, appendToExcel } from '../utils/excel';
+import { initializeExcel, appendToExcel, getExistingPatentNumbers } from '../utils/excel';
 
 /**
  * The main scraper orchestration function.
@@ -17,6 +17,8 @@ export const runScraper = async (searchTerm: string, skipPdfDownload: boolean): 
 
     // 1. Initialize Excel file and get the workbook instance
     const workbook = await initializeExcel();
+    const existingPatents = await getExistingPatentNumbers();
+    console.log(`Found ${existingPatents.size} existing patents in the Excel file.`);
 
     // 2. Search for patents and get their page data
     const patentPageData = await searchPatents(page, searchTerm);
@@ -27,6 +29,11 @@ export const runScraper = async (searchTerm: string, skipPdfDownload: boolean): 
 
     // 3. Process each patent
     for (const [index, patentData] of patentPageData.entries()) {
+      if (existingPatents.has(patentData.patentNumber)) {
+        console.log(`⏭️  Skipping already scraped patent: ${patentData.patentNumber}`);
+        continue;
+      }
+
       console.log(`\n--- Processing Patent ${index + 1} / ${patentPageData.length} ---`);
 
       // Apply backoff timer

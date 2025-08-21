@@ -40,3 +40,34 @@ export const appendToExcel = async (workbook: ExcelJS.Workbook, patent: Patent):
 
   await workbook.xlsx.writeFile(FILE_PATH);
 };
+
+/**
+ * Reads the existing Excel file and returns a set of all patent numbers.
+ * @returns A Set containing all existing patent numbers.
+ */
+export const getExistingPatentNumbers = async (): Promise<Set<string>> => {
+  const workbook = new ExcelJS.Workbook();
+  const patentNumbers = new Set<string>();
+
+  try {
+    await workbook.xlsx.readFile(FILE_PATH);
+    const worksheet = workbook.getWorksheet('Patents');
+    if (worksheet) {
+      worksheet.eachRow((row, rowNumber) => {
+        if (rowNumber > 1) { // Skip header row
+          const patentNumber = row.getCell('patentNumber').value as string;
+          if (patentNumber) {
+            patentNumbers.add(patentNumber);
+          }
+        }
+      });
+    }
+  } catch (error: any) {
+    // File might not exist yet, which is fine.
+    if (error.code !== 'ENOENT') {
+      console.error('Error reading existing Excel file:', error);
+    }
+  }
+
+  return patentNumbers;
+};
