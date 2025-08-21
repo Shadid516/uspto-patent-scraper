@@ -36,7 +36,7 @@ export const runScraper = async (searchTerm: string): Promise<void> => {
 
       // 3b. Scrape the patent data from the text page
       if (patentData.textUrl) {
-        const patent = await scrapePatentData(page, patentData.textUrl, patentData.patentNumber);
+        const patent = await scrapePatentData(page, patentData.textUrl, patentData.patentNumber, patentData.pdfUrl);
 
         // 3c. Append the data to the Excel file
         await appendToExcel(workbook, patent);

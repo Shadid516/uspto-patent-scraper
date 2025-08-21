@@ -8,7 +8,7 @@ import { Patent } from '../types';
  * @param patentNumber The patent number.
  * @returns The scraped patent data.
  */
-export const scrapePatentData = async (page: Page, textUrl: string, patentNumber: string): Promise<Patent> => {
+export const scrapePatentData = async (page: Page, textUrl: string, patentNumber: string, downloadLink: string): Promise<Patent> => {
   console.log(`📄 Scraping data for patent ${patentNumber}...`);
   await page.goto(textUrl, { waitUntil: "networkidle2" });
 
@@ -30,5 +30,6 @@ export const scrapePatentData = async (page: Page, textUrl: string, patentNumber
     applicant,
     assignee,
     filingDate,
+    downloadLink,
   };
 };

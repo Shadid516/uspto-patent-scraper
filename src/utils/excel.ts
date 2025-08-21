@@ -15,6 +15,7 @@ export const initializeExcel = async (): Promise<ExcelJS.Workbook> => {
     { header: 'Assignee', key: 'assignee', width: 30 },
     { header: 'Filing Date', key: 'filingDate', width: 15 },
     { header: 'Patent number', key: 'patentNumber', width: 20 },
+    { header: 'Download Link', key: 'downloadLink', width: 50 },
   ];
 
   worksheet.getRow(1).font = { bold: true };
