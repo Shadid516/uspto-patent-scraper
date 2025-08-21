@@ -4,17 +4,22 @@
 import { runScraper } from './core/scraper';
 
 const main = async () => {
-  const searchTerm = process.argv[2];
+  const args = process.argv.slice(2);
+  const searchTerm = args.find(arg => !arg.startsWith('--'));
+  const skipPdfDownload = args.includes('--no-pdf');
 
   if (!searchTerm) {
     console.error('Please provide a search term as a command-line argument.');
-    console.log('Usage: npm run dev <search_term>');
+    console.log('Usage: npm run dev <search_term> [--no-pdf]');
     process.exit(1);
   }
 
-  console.log(`Starting scraper for search term: "${searchTerm}"`);
-  await runScraper(searchTerm);
-  console.log('Scraping process completed.');
+  console.log(`🚀 Starting scraper for search term: "${searchTerm}"`);
+  if (skipPdfDownload) {
+    console.log('🚫 PDF downloads are skipped.');
+  }
+  await runScraper(searchTerm, skipPdfDownload);
+  console.log('✅ Scraping process completed.');
 };
 
 main().catch((error) => {

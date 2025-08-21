@@ -9,7 +9,7 @@ import { initializeExcel, appendToExcel } from '../utils/excel';
  * The main scraper orchestration function.
  * @param searchTerm The term to search for.
  */
-export const runScraper = async (searchTerm: string): Promise<void> => {
+export const runScraper = async (searchTerm: string, skipPdfDownload: boolean): Promise<void> => {
   let browser: Browser | null = null;
   try {
     browser = await launchBrowser();
@@ -35,11 +35,13 @@ export const runScraper = async (searchTerm: string): Promise<void> => {
         await new Promise(resolve => setTimeout(resolve, backoffTimer * 1000));
       }
       
-      // 3a. Download the PDF
-      if (patentData.pdfUrl) {
-        await downloadPdf(patentData.pdfUrl, patentData.patentNumber);
-      } else {
-        console.warn(`⚠️ PDF URL not found for patent ${patentData.patentNumber}.`);
+      // 3a. Download the PDF (if not skipped)
+      if (!skipPdfDownload) {
+        if (patentData.pdfUrl) {
+          await downloadPdf(patentData.pdfUrl, patentData.patentNumber);
+        } else {
+          console.warn(`⚠️ PDF URL not found for patent ${patentData.patentNumber}.`);
+        }
       }
 
       // 3b. Scrape the patent data from the text page
