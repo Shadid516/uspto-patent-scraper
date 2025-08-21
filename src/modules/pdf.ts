@@ -23,7 +23,7 @@ export const downloadPdf = async (pdfUrl: string, patentNumber: string): Promise
   const filePath = path.join(PDF_DIR, `${patentNumber}.pdf`);
 
   try {
-    console.log(`Downloading PDF for patent ${patentNumber}...`);
+    console.log(`📥 Downloading PDF for patent ${patentNumber}...`);
     const response = await axios({
       method: 'GET',
       url: pdfUrl,

@@ -24,10 +24,14 @@ export const runScraper = async (searchTerm: string): Promise<void> => {
     console.log(`Found ${patentPageData.length} patents to process.`); // <-- ADD THIS LOG
 
     // 3. Process each patent
-    for (const patentData of patentPageData) {
+    for (const [index, patentData] of patentPageData.entries()) {
+      console.log(`\n--- Processing Patent ${index + 1} / ${patentPageData.length} ---`);
+      
       // 3a. Download the PDF
       if (patentData.pdfUrl) {
         await downloadPdf(patentData.pdfUrl, patentData.patentNumber);
+      } else {
+        console.warn(`⚠️ PDF URL not found for patent ${patentData.patentNumber}.`);
       }
 
       // 3b. Scrape the patent data from the text page
@@ -36,6 +40,8 @@ export const runScraper = async (searchTerm: string): Promise<void> => {
 
         // 3c. Append the data to the Excel file
         await appendToExcel(patent);
+      } else {
+        console.warn(`⚠️ Text URL not found for patent ${patentData.patentNumber}.`);
       }
     }
   } catch (error) {

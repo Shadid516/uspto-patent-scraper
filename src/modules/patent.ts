@@ -9,7 +9,7 @@ import { Patent } from '../types';
  * @returns The scraped patent data.
  */
 export const scrapePatentData = async (page: Page, textUrl: string, patentNumber: string): Promise<Patent> => {
-  console.log(`Scraping data for patent ${patentNumber}...`);
+  console.log(`📄 Scraping data for patent ${patentNumber}...`);
   await page.goto(textUrl, { waitUntil: "networkidle2" });
 
   const extractField = async (selector: string): Promise<string> => {

@@ -10,10 +10,10 @@ const BASE_URL = 'https://ppubs.uspto.gov/pubwebapp/static/pages/ppubsbasic.html
  * @returns An array of patent page data.
  */
 export const searchPatents = async (page: Page, searchTerm: string): Promise<PatentPageData[]> => {
-  console.log(`Navigating to USPTO search page...`);
+  console.log(`🗺️  Navigating to USPTO search page...`);
   await page.goto(BASE_URL, { waitUntil: 'networkidle2' });
 
-  console.log(`Performing search for "${searchTerm}"...`);
+  console.log(`🔍 Performing search for "${searchTerm}"...`);
   await page.type("#searchText1", searchTerm, { delay: 100 });
   await page.click("#basicSearchBtn");
 
