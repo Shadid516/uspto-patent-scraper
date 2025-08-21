@@ -22,6 +22,11 @@ export const downloadPdf = async (pdfUrl: string, patentNumber: string): Promise
   ensurePdfDir();
   const filePath = path.join(PDF_DIR, `${patentNumber}.pdf`);
 
+  if (fs.existsSync(filePath)) {
+    console.log(`✅ PDF for patent ${patentNumber} already exists. Skipping download.`);
+    return;
+  }
+
   try {
     console.log(`📥 Downloading PDF for patent ${patentNumber}...`);
     const response = await axios({
