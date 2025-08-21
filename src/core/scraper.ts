@@ -15,8 +15,8 @@ export const runScraper = async (searchTerm: string): Promise<void> => {
     browser = await launchBrowser();
     const page: Page = await browser.newPage();
 
-    // 1. Initialize Excel file
-    await initializeExcel();
+    // 1. Initialize Excel file and get the workbook instance
+    const workbook = await initializeExcel();
 
     // 2. Search for patents and get their page data
     const patentPageData = await searchPatents(page, searchTerm);
@@ -39,7 +39,7 @@ export const runScraper = async (searchTerm: string): Promise<void> => {
         const patent = await scrapePatentData(page, patentData.textUrl, patentData.patentNumber);
 
         // 3c. Append the data to the Excel file
-        await appendToExcel(patent);
+        await appendToExcel(workbook, patent);
       } else {
         console.warn(`⚠️ Text URL not found for patent ${patentData.patentNumber}.`);
       }
