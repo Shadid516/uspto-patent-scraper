@@ -9,15 +9,15 @@ import { initializeExcel, appendToExcel, getExistingPatentNumbers } from '../uti
  * The main scraper orchestration function.
  * @param searchTerm The term to search for.
  */
-export const runScraper = async (searchTerm: string, skipPdfDownload: boolean): Promise<void> => {
+export const runScraper = async (searchTerm: string, skipPdfDownload: boolean, resultsDir: string): Promise<void> => {
   let browser: Browser | null = null;
   try {
     browser = await launchBrowser();
     const page: Page = await browser.newPage();
 
     // 1. Initialize Excel file and get the workbook instance
-    const workbook = await initializeExcel();
-    const existingPatents = await getExistingPatentNumbers();
+    const workbook = await initializeExcel(resultsDir);
+    const existingPatents = await getExistingPatentNumbers(resultsDir);
     console.log(`Found ${existingPatents.size} existing patents in the Excel file.`);
 
     // 2. Search for patents and get their page data
@@ -45,7 +45,7 @@ export const runScraper = async (searchTerm: string, skipPdfDownload: boolean): 
       // 3a. Download the PDF (if not skipped)
       if (!skipPdfDownload) {
         if (patentData.pdfUrl) {
-          await downloadPdf(patentData.pdfUrl, patentData.patentNumber);
+          await downloadPdf(patentData.pdfUrl, patentData.patentNumber, resultsDir);
         } else {
           console.warn(`⚠️ PDF URL not found for patent ${patentData.patentNumber}.`);
         }
@@ -64,7 +64,7 @@ export const runScraper = async (searchTerm: string, skipPdfDownload: boolean): 
             await new Promise(resolve => setTimeout(resolve, backoffTimer * 1000));
           } else {
             // 3c. Append the data to the Excel file
-            await appendToExcel(workbook, patent);
+            await appendToExcel(workbook, patent, resultsDir);
             break; // Success, exit retry loop
           }
         }

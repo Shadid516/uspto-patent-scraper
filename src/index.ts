@@ -2,6 +2,8 @@
  * Main application entry point.
  */
 import { runScraper } from './core/scraper';
+import fs from 'fs';
+import path from 'path';
 
 const main = async () => {
   const args = process.argv.slice(2);
@@ -14,11 +16,16 @@ const main = async () => {
     process.exit(1);
   }
 
+  const resultsDir = path.join(process.cwd(), 'results', searchTerm);
+  if (!fs.existsSync(resultsDir)) {
+    fs.mkdirSync(resultsDir, { recursive: true });
+  }
+
   console.log(`🚀 Starting scraper for search term: "${searchTerm}"`);
   if (skipPdfDownload) {
     console.log('🚫 PDF downloads are skipped.');
   }
-  await runScraper(searchTerm, skipPdfDownload);
+  await runScraper(searchTerm, skipPdfDownload, resultsDir);
   console.log('✅ Scraping process completed.');
 };
 
