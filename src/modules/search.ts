@@ -56,14 +56,12 @@ export const searchPatents = async (page: Page, searchTerm: string): Promise<Pat
 
     allPatents.push(...pagePatents);
 
-    const nextPageButton = await page.$('a[aria-label="Next page"]:not([disabled])');
+    const nextPageButton = await page.$('#paginationNextItem > a:nth-child(1)');
     
     if (nextPageButton) {
       console.log('Found next page button, clicking...');
-      await Promise.all([
-        page.waitForNavigation({ waitUntil: 'networkidle2' }),
-        nextPageButton.click(),
-      ]);
+      await nextPageButton.click();
+      await page.waitForSelector('#searchResults > tbody > tr:nth-child(1)');
       pageNum++;
     } else {
       console.log('No more pages found.');
