@@ -32,13 +32,18 @@ export const searchPatents = async (page: Page, searchTerm: string): Promise<Pat
       const patents: PatentPageData[] = [];
       for (const row of rows) {
         try {
-          const patentNumber = (row.querySelector('td:nth-child(2)') as HTMLElement)?.innerText || '';
+          const patentNumber =
+            (row.querySelector("td:nth-child(2)") as HTMLElement)?.innerText ||
+            "";
+          // The PDF link selector starts with "tr.odd:nth-child(1) > td:nth-child(3) > a:nth-child(2)" and ends with "tr.even:nth-child(50) > td:nth-child(3) > a:nth-child(2)"
           const pdfLink =
             (
               row.querySelector(
                 "tr.even:nth-child(2) > td:nth-child(3) > a:nth-child(2)"
               ) as HTMLAnchorElement
             )?.href || "";
+
+          // The text selector starts with "tr.odd:nth-child(1) > td:nth-child(3) > a:nth-child(3)" and ends with "tr.even:nth-child(50) > td:nth-child(3) > a:nth-child(3)"
           const textLink =
             (
               row.querySelector(
