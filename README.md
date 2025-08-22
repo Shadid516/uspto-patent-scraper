@@ -2,68 +2,118 @@
 
 This project is a Node.js-based web scraper designed to automate the process of searching for patents on the USPTO website, downloading the patent documents, and extracting key information into an Excel spreadsheet.
 
-## Project Goal
+## Features
 
-The primary objective of this scraper is to:
-1.  Automate the search for patents on the USPTO website using a specified search term.
-2.  For each patent found in the search results, download the official PDF version.
-3.  Scrape the text-based version of each patent to extract the following metadata:
-    -   `Applicant`
-    -   `Assignee`
-    -   `Filing Date`
-4.  Compile the extracted metadata, along with the `Patent Number`, into a single, well-formatted Excel spreadsheet.
-5.  The data is written to the Excel file incrementally, ensuring progress is saved in real-time.
+* **Automated Search:** Searches the USPTO database for a given term.
+* **PDF Downloading:** Downloads the official PDF for each patent found.
+* **Metadata Extraction:** Scrapes key metadata, including Patent Number, Applicant, Assignee, and Filing Date.
+* **Excel Reporting:** Compiles all extracted data into a well-formatted Excel spreadsheet.
+* **Robust Retry Logic:** Automatically retries failed scraping attempts up to 5 times to handle network issues.
+* **Incremental Saves:** Saves data incrementally to prevent data loss during long scraping sessions.
+* **Skip Existing:** Checks for existing patents in the Excel file and skips them to avoid duplicate work.
 
 ## Technology Stack
 
--   **Runtime Environment:** Node.js
--   **Programming Language:** TypeScript
--   **Web Automation / Scraping:** Puppeteer
--   **Excel File Generation:** exceljs
--   **HTTP Requests:** axios (for efficient file downloads)
+* **Runtime Environment:** Node.js
+* **Programming Language:** TypeScript
+* **Web Automation / Scraping:** Puppeteer
+* **Excel File Generation:** exceljs
+* **HTTP Requests:** axios (for efficient file downloads)
+
+## Getting Started
+
+### Prerequisites
+
+* Node.js (v14 or higher)
+* npm
+
+### Installation
+
+1. Clone the repository:
+
+    ```bash
+    git clone https://github.com/your-username/patent-scraper.git
+    cd patent-scraper
+    ```
+
+2. Install the dependencies:
+
+    ```bash
+    npm install
+    ```
+
+### Usage
+
+Run the scraper from the command line, providing a search term as an argument.
+
+```bash
+npm run dev <search_term> [--no-pdf]
+```
+
+**Arguments:**
+
+* `<search_term>`: (Required) The term to search for patents.
+* `--no-pdf`: (Optional) If included, the scraper will not download the patent PDFs.
+
+**Example:**
+
+```bash
+npm run dev "artificial intelligence"
+```
+
+This command will search for patents related to "artificial intelligence", scrape their metadata, and download the PDFs.
+
+## Output
+
+The scraper saves its results in a directory named after the search term inside the `/results` folder. For a search term "Canva", the output would be:
+
+* `results/Canva/patents.xlsx`: An Excel file containing the scraped metadata for each patent (Patent Number, Applicant, Assignee, Filing Date, PDF Link).
+* `results/Canva/<Patent_Number>.pdf`: The downloaded PDF documents for each patent, saved directly within the search term's directory.
 
 ## Project Structure
-
-The project is organized into a modular and scalable structure:
 
 ```
 /patent-scraper
 |-- /dist/                # Compiled JavaScript files
 |-- /node_modules/        # Project dependencies
-|-- /pdfs/                # Storage for downloaded patent PDFs
+|-- /results/             # Output directory for results
+|   |-- /<search_term>/   # Results for a specific search
+|       |-- patents.xlsx  # Scraped patent data
+|       |-- ...           # Downloaded patent PDFs
 |-- /src/                 # TypeScript source code
-|   |-- /core/            # Core application logic (scraper orchestration)
-|   |-- /modules/         # Modules for specific tasks (search, patent processing)
-|   |-- /utils/           # Shared utility functions (Excel generation, logging)
+|   |-- /core/            # Core application logic
+|   |-- /modules/         # Modules for specific tasks
+|   |-- /utils/           # Shared utility functions
 |   |-- /types/           # TypeScript type definitions
 |   |-- index.ts          # Main application entry point
 |-- .gitignore            # Git ignore file
-|-- package.json          # Project configuration and dependencies
+|-- package.json          # Project configuration
 |-- tsconfig.json         # TypeScript compiler configuration
-|-- README.md             # Project documentation (this file)
+|-- README.md             # Project documentation
 ```
 
 ## Workflow
 
-The scraper follows a robust, step-by-step process to ensure all data is captured accurately and progress is saved continuously.
+1. **Initialization:**
+    * The scraper is launched with a search term.
+    * An Excel file is created in the `results/<search_term>` directory.
 
-1.  **Initialization:**
-    -   The scraper is launched.
-    -   It immediately creates an Excel file (`patents.xlsx`) and writes the header row: `Applicant`, `Assignee`, `Filing Date`, `Patent number`.
+2. **Search & Pagination:**
+    * A headless browser is launched using Puppeteer.
+    * The scraper navigates to the USPTO search page and submits the search term.
+    * It iterates through the search result pages.
 
-2.  **Search & Pagination:**
-    -   A headless browser is launched using Puppeteer.
-    -   The scraper navigates to the USPTO search page and submits the search term.
-    -   It identifies the total number of result pages and prepares to iterate through them.
+3. **Per-Patent Processing:**
+    * For each patent, the scraper:
+        a.  Extracts the patent number, text URL, and PDF URL.
+        b.  Downloads the PDF (if not skipped) and saves it to the `results/<search_term>/` directory.
+        c.  Navigates to the text URL to scrape the applicant, assignee, and filing date.
+        d.  Appends the scraped data to the `patents.xlsx` file.
 
-3.  **Per-Patent Processing Loop:**
-    -   The scraper loops through each patent on each results page. For every patent, it performs the following actions:
-        a.  **Extract Links:** It captures the Patent Number, the URL to the **Text version**, and the URL to the **PDF version**.
-        b.  **Download PDF:** The PDF is downloaded and saved into the `/pdfs` directory, named after its patent number.
-        c.  **Scrape Text Data:** The scraper navigates to the Text version URL.
-        d.  It parses the HTML of the Text page to extract the `Applicant`, `Assignee`, and `Filing Date`.
-        e.  **Append to Excel:** The newly scraped data is immediately appended as a new row to the `patents.xlsx` file, and the file is saved.
+4. **Completion:**
+    * The process continues until all patents have been processed.
+    * A confirmation message is logged to the console.
 
-4.  **Completion:**
-    -   This loop continues until every patent from every page has been processed.
-    -   A final confirmation message is logged to the console when the task is complete.
+## License
+
+This project is licensed under the ISC License.
