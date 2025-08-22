@@ -32,7 +32,7 @@ This project is a Node.js-based web scraper designed to automate the process of 
 1. Clone the repository:
 
     ```bash
-    git clone https://github.com/your-username/patent-scraper.git
+    git clone https://github.com/Shadid516/uspto-patent-scraper.git
     cd patent-scraper
     ```
 
@@ -58,7 +58,7 @@ npm run dev <search_term> [--no-pdf]
 **Example:**
 
 ```bash
-npm run dev "artificial intelligence"
+npm run dev AI
 ```
 
 This command will search for patents related to "artificial intelligence", scrape their metadata, and download the PDFs.
@@ -68,7 +68,7 @@ This command will search for patents related to "artificial intelligence", scrap
 The scraper saves its results in a directory named after the search term inside the `/results` folder. For a search term "Canva", the output would be:
 
 * `results/Canva/patents.xlsx`: An Excel file containing the scraped metadata for each patent (Patent Number, Applicant, Assignee, Filing Date, PDF Link).
-* `results/Canva/<Patent_Number>.pdf`: The downloaded PDF documents for each patent, saved directly within the search term's directory.
+* `results/Canva/pdfs/<Patent_Number>.pdf`: The downloaded PDF documents for each patent, saved directly within the search term's directory.
 
 ## Project Structure
 
@@ -116,4 +116,4 @@ The scraper saves its results in a directory named after the search term inside 
 
 ## License
 
-This project is licensed under the ISC License.
+This project is licensed under the MIT License.
