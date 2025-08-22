@@ -3,6 +3,7 @@ export interface Patent {
   applicant: string;
   assignee: string;
   filingDate: string;
+  downloadLink: string;
 }
 
 export interface PatentPageData {
